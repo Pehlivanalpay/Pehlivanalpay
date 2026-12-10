@@ -28,11 +28,12 @@ export async function BreakingBar() {
         >
           Son dakika
         </Link>
-        <Link href={`/haber/${first.slug}`} className="inline-flex min-h-[46px] min-w-0 flex-1 items-center gap-3 text-[14px] text-white lg:flex-none">
+        <Link href={`/haber/${first.slug}`} className="inline-flex min-h-[46px] min-w-0 flex-1 items-center gap-3 py-1.5 text-[14px] text-white lg:flex-none">
           <time dateTime={isoTR(first.date)} className="hidden font-mono text-[11px] text-onDark-glass sm:inline">
             {newsTime(first.date)}
           </time>
-          <span className="line-clamp-2 min-w-0 py-1.5 leading-snug lg:line-clamp-1">{first.title}</span>
+          {/* Dolgu dış öğede: line-clamp'li öğede dolgu olursa kesilen 3. satır dolgunun içinde görünür. */}
+          <span className="line-clamp-2 min-w-0 leading-snug lg:line-clamp-1">{first.title}</span>
         </Link>
         {second && (
           <Link href={`/haber/${second.slug}`} className="hidden min-h-[46px] items-center gap-3 text-[14px] text-onDark-glass lg:inline-flex">

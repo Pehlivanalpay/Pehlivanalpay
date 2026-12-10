@@ -14,7 +14,7 @@ Durum: ☐ bekliyor · ☑ tamam
 | ☐ | WordPress bağlantısı (`WP_URL`) ve ilk haberler | `wordpress/README.md` | Bağlanana kadar ana sayfa "yayın akışı çok yakında" gösterir. |
 | ☐ | SMTP (haber ihbarı formu) | `docs/deploy-cpanel.md` § 6 | |
 
-| ☐ | Kurumsal alan adı kesinleşmesi | `src/content/corporate.ts` | Eski ajans adresleri buraya 301. Şu an www.elis360medya.com varsayılıyor. |
+| ☐ | Kurumsal alan adı + yönlendirme kilidi | `src/content/corporate.ts` | `CORPORATE_URL` (şu an www.elis360medya.com varsayılıyor). Kurumsal site canlıya çıkınca `CORPORATE_REDIRECTS_ENABLED = true` → eski ajans adresleri oraya 301. Kapalıyken bu adresler 404. |
 
 ## Sonra
 

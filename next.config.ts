@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next'
-import { CORPORATE_URL } from './src/content/corporate'
+import { CORPORATE_REDIRECTS_ENABLED, CORPORATE_URL } from './src/content/corporate'
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -40,10 +40,16 @@ const nextConfig: NextConfig = {
       ['/projeler', '/projeler'],
       ['/haberler', '/projeler'],
     ]
+    // Kilit kapalıyken (src/content/corporate.ts) eski ajans adresleri dışarı yönlenmez → 404.
+    const toCorporate = CORPORATE_REDIRECTS_ENABLED
+      ? [
+          ...corporate.map(([source, to]) => ({ source, destination: `${CORPORATE_URL}${to}`, statusCode: 301 as const })),
+          { source: '/en', destination: `${CORPORATE_URL}/en`, statusCode: 301 as const },
+          { source: '/en/:path*', destination: `${CORPORATE_URL}/en/:path*`, statusCode: 301 as const },
+        ]
+      : []
     return [
-      ...corporate.map(([source, to]) => ({ source, destination: `${CORPORATE_URL}${to}`, statusCode: 301 as const })),
-      { source: '/en', destination: `${CORPORATE_URL}/en`, statusCode: 301 as const },
-      { source: '/en/:path*', destination: `${CORPORATE_URL}/en/:path*`, statusCode: 301 as const },
+      ...toCorporate,
       // Eski haber portalı adresleri (Google dizininde) → yeni yapı. Yazılar /haber/[slug]'da kalır.
       { source: '/haber', destination: '/', statusCode: 301 as const },
       { source: '/haber/kategori', destination: '/', statusCode: 301 as const },
