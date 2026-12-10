@@ -1,3 +1,4 @@
+import { ContentTypeBadge } from './ContentTypeBadge'
 import { CategoryTag } from '@/components/ui/CategoryTag'
 import { isoTR, newsTime } from '@/lib/format'
 import type { NewsPost } from '@/lib/wp/types'
@@ -33,6 +34,7 @@ export function NewsMeta({
           {label}
         </CategoryTag>
       )}
+      <ContentTypeBadge post={post} tone={tone} />
       {!hideTime && (
         <time dateTime={isoTR(post.date)} className={`tracking-[0.2em] ${muted}`}>
           {showDuration && post.videoDuration ? post.videoDuration : newsTime(post.date)}

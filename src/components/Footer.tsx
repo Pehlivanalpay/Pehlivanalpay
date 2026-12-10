@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ConsentSettingsButton } from '@/components/consent/CookieConsent'
 import { LogoMark } from '@/components/ui/LogoMark'
 import { WhatsAppLink } from '@/components/ui/WhatsApp'
 import { footer, site } from '@/content/site'
@@ -63,13 +64,28 @@ export function Footer({ locale = 'tr' }: { locale?: Locale }) {
 
         {/* max-lg:pb-24: mobilde sabit WhatsApp düğmesi son satırı örtmesin */}
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2.5 border-t border-rule-dark py-5 max-lg:pb-24 font-mono text-[11px] uppercase tracking-[0.16em] text-onDark-glass">
-          <span>
-            {footer.bottom.copyright}
-            <span aria-hidden="true"> · </span>
-            <Link href={route('privacy', locale)} className="underline-offset-4 hover:underline">
-              {t.privacy}
-            </Link>
-          </span>
+          <div className="flex flex-wrap items-center gap-x-5">
+            <span>{footer.bottom.copyright}</span>
+            {/* Yasal bağlantılar: dokunma alanı en az 44 px (şartname §2.2) */}
+            <nav aria-label="Yasal">
+              <ul className="flex flex-wrap items-center gap-x-5">
+                {[
+                  { href: route('privacy', locale), label: t.privacy },
+                  { href: '/cerez-politikasi', label: 'Çerez politikası' },
+                  { href: '/kullanim-kosullari', label: 'Kullanım koşulları' },
+                ].map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <ConsentSettingsButton className="inline-flex min-h-11 items-center uppercase tracking-[0.16em] underline-offset-4 hover:underline" />
+                </li>
+              </ul>
+            </nav>
+          </div>
           <span className="flex flex-wrap gap-x-[26px] gap-y-2">
             {footer.bottom.lines.map((l) => (
               <span key={l}>{l}</span>

@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+  // RSS: şartnamedeki /feed adresi de ana akışı verir (kanonik akış /rss.xml).
+  async rewrites() {
+    return [{ source: '/feed', destination: '/rss.xml' }]
+  },
   // Yönlendirmeler — hepsi 301 (BEDA şartnamesi §2.1).
   // Alan adı düzeyindeki yönlendirmeler (http → https, elis360news.com → www) cPanel .htaccess'te yapılır;
   // burada host/www/https yönlendirmesi YOK — olursa .htaccess ile döngü (ERR_TOO_MANY_REDIRECTS) riski doğar.

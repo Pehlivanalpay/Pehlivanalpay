@@ -5,6 +5,7 @@ import { JsonLd, ogDefaults, ORG_ID, pageAlternates, SITE_URL } from '@/lib/seo'
 import { site } from '@/content/site'
 import { isoTR } from '@/lib/format'
 import { getArticle, getPosts } from '@/lib/wp/client'
+import { CONTENT_TYPES } from '@/lib/wp/types'
 
 /** Yazılar ilk ziyarette üretilir ve önbelleğe alınır; WordPress yayın bildirimi anında tazeler. */
 export const revalidate = 60
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: isoTR(post.date),
       modifiedTime: isoTR(post.modified),
       section: post.category?.name,
+      ...(post.author ? { authors: [`${SITE_URL}/yazar/${post.author.slug}`] } : {}),
       ...(post.image ? { images: [{ url: post.image.src, width: post.image.width, height: post.image.height, alt: post.image.alt }] } : {}),
     },
     // Sponsorlu içerik arama motorlarında haber olarak sıralanmasın
@@ -61,7 +63,11 @@ export default async function ArticlePage({ params }: Props) {
           articleSection: post.category?.name,
           inLanguage: 'tr',
           ...(post.image ? { image: [post.image.src] } : {}),
-          author: post.author ? [{ '@type': 'Person', name: post.author }] : [{ '@id': ORG_ID }],
+          // Yazar: ad soyad + profil sayfası (şartname §2.6). Yazar yoksa kurum adına yayımlanmıştır.
+          author: post.author
+            ? [{ '@type': 'Person', name: post.author.name, url: `${SITE_URL}/yazar/${post.author.slug}` }]
+            : [{ '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: site.name, url: SITE_URL }],
+          genre: CONTENT_TYPES[post.contentType],
           // Yayıncı satır içinde tam nesne: Rich Results testi @id başvurusunu başka betikten çözmeyebilir.
           publisher: { '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: site.name, logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png`, width: 512, height: 512 } },
           ...(post.isSponsored && post.sponsorName ? { sponsor: { '@type': 'Organization', name: post.sponsorName } } : {}),

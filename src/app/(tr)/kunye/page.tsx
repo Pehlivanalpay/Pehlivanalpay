@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { kunye, principles } from '@/content/kunye'
 import { ogDefaults, pageAlternates } from '@/lib/seo'
@@ -62,7 +63,10 @@ export default function KunyePage() {
             <h2 id="duzeltme-baslik" className="mb-5 font-display text-h2-block font-bold">
               Düzeltme politikası
             </h2>
-            <p className="text-body leading-[1.75] text-ink-body">{principles.corrections}</p>
+            <p className="mb-4 text-body leading-[1.75] text-ink-body">{principles.corrections}</p>
+            <Link href="/duzeltme-ve-cevap" className="inline-flex min-h-11 items-center border-b border-accent font-medium text-ink">
+              Düzeltme ve cevap hakkı prosedürü
+            </Link>
           </section>
         </div>
       </article>

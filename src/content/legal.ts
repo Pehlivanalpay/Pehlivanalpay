@@ -1,15 +1,26 @@
 /**
- * KVKK aydınlatma metni (TR) ve gizlilik bildirimi (EN).
+ * KVKK aydınlatma metni.
  * Sitenin bugün gerçekten yaptığı işlemeye göre yazıldı: iletişim formu (e-posta ile iletim),
- * bülten kaydı (WordPress), kötüye kullanım için kısa süreli IP sınırı, hava durumu için IP'den şehir
- * tahmini (saklanmaz). Analitik ya da reklam çerezi yok.
+ * bülten kaydı (WordPress), kötüye kullanım için kısa süreli IP sınırı, çerez tercihi (tarayıcıda).
+ * Analitik ya da reklam çerezi yok. Diğer metin sayfaları: src/content/editorial.ts.
  * YAYIN ÖNCESİ: şirketin ticari unvanı, MERSİS/adres ve VERBİS durumu hukuk danışmanıyla eklenmeli —
  * bkz. TESLIM.md › Açık kalemler. `controller` alanı bunun için ayrıldı.
  */
-export type LegalSection = { title: string; paragraphs?: readonly string[]; items?: readonly string[] }
+import type { KunyeRow } from './kunye'
+
+export type LegalSection = {
+  title: string
+  /** Bağlantı çapası (#sahiplik-ve-finansman). */
+  id?: string
+  paragraphs?: readonly string[]
+  items?: readonly string[]
+  /** Tanım listesi; `value: null` satırlar gizlenir (müşteriden bekleniyor). */ // check-placeholders: ignore
+  rows?: readonly KunyeRow[]
+  links?: readonly { label: string; href: string }[]
+}
 export type LegalDoc = { title: string; label: string; updated: string; intro: string; sections: readonly LegalSection[] }
 
-const UPDATED = '2026-11-28'
+export const UPDATED = '2026-12-10'
 
 export const kvkk: LegalDoc = {
   label: 'Kişisel verilerin korunması',
@@ -30,7 +41,7 @@ export const kvkk: LegalDoc = {
         'Haber ihbarı ve iletişim formu: ad soyad, e-posta, varsa kurum, olayın yeri ve zamanı ile mesajınızda yazdıklarınız.',
         'WhatsApp veya e-posta ile bize ulaştığınızda: telefon numaranız, e-posta adresiniz ve mesajınızın içeriği.',
         'Bülten kaydı: e-posta adresiniz.',
-        'Teknik veriler: güvenlik ve kötüye kullanımı önleme amacıyla IP adresiniz; hava durumu bilgisini göstermek için IP adresinden tahmin edilen şehir (bu bilgi saklanmaz).',
+        'Teknik veriler: güvenlik ve kötüye kullanımı önleme amacıyla IP adresiniz.',
       ],
     },
     {
@@ -69,8 +80,9 @@ export const kvkk: LegalDoc = {
     {
       title: 'Çerezler',
       paragraphs: [
-        'Sitede analitik, reklam veya takip çerezi kullanılmaz. Yalnızca içerik editörlerinin taslak önizlemesi için gereken teknik bir oturum çerezi bulunur; ziyaretçilere bu çerez yerleştirilmez.',
+        'Sitede analitik, reklam veya takip çerezi kullanılmaz. Çerez tercihiniz yalnızca kendi tarayıcınızda saklanır. Haberlerdeki YouTube videoları, siz izin vermeden yüklenmez. Ayrıntılar Çerez Politikası’ndadır.',
       ],
+      links: [{ label: 'Çerez politikası', href: '/cerez-politikasi' }],
     },
     {
       title: 'Haklarınız',
@@ -88,79 +100,6 @@ export const kvkk: LegalDoc = {
       title: 'Başvuru',
       paragraphs: [
         'Başvurularınızı, kimliğinizi doğrulamamıza imkân verecek bilgilerle birlikte info@elis360news.com adresine iletebilirsiniz. Başvurunuz en geç otuz gün içinde ücretsiz olarak sonuçlandırılır.',
-      ],
-    },
-  ],
-}
-
-export const privacy: LegalDoc = {
-  label: 'Your data',
-  title: 'Privacy notice',
-  updated: UPDATED,
-  intro:
-    'This notice explains how ELIS360 NEWS handles the personal data you share when you use elis360news.com. It is provided under Türkiye’s Personal Data Protection Law No. 6698 (KVKK) and reflects the principles of the EU GDPR for visitors from the European Union.',
-  sections: [
-    {
-      title: 'Who is responsible for your data',
-      paragraphs: ['ELIS360 NEWS is the data controller. For any question about this notice, or to exercise your rights, write to info@elis360news.com.'],
-    },
-    {
-      title: 'What we collect',
-      items: [
-        'Contact form: your name, organisation, email, country, filming location, dates, crew needs and whatever you write in the project summary.',
-        'If you contact us on WhatsApp or by email: your phone number or email address and the content of your message.',
-        'Newsletter sign-up: your email address.',
-        'Technical data: your IP address, used to protect the site against abuse; and an approximate city derived from it to show the local weather (not stored).',
-      ],
-    },
-    {
-      title: 'Why we use it',
-      items: [
-        'To assess your project, send you a proposal or information, and stay in touch with you about it.',
-        'To send the newsletter you asked for.',
-        'To keep the site secure and block spam and automated submissions.',
-        'To meet our legal obligations.',
-      ],
-    },
-    {
-      title: 'Legal basis',
-      paragraphs: [
-        'We process your data to take steps at your request before entering into a contract, or to perform one; to comply with legal obligations; and for our legitimate interest in running a secure website. The newsletter is based on your consent, which you can withdraw at any time.',
-      ],
-    },
-    {
-      title: 'Who we share it with',
-      paragraphs: [
-        'We never sell your data or share it for advertising. We share it only with the hosting and email providers we need to run the service, and with public authorities where the law requires. If your project involves working with partners outside Türkiye, any transfer happens only at your request and in line with the applicable rules.',
-      ],
-    },
-    {
-      title: 'How long we keep it',
-      paragraphs: [
-        'Enquiries are kept for up to two years after they are closed; newsletter sign-ups until you unsubscribe. Security logs of IP addresses are short-lived and deleted automatically. When the period ends, data is deleted, destroyed or anonymised.',
-      ],
-    },
-    {
-      title: 'Cookies',
-      paragraphs: [
-        'We use no analytics, advertising or tracking cookies. The only cookie is a technical session cookie used by our editors to preview drafts; it is never set for visitors.',
-      ],
-    },
-    {
-      title: 'Your rights',
-      items: [
-        'Find out whether we hold data about you, and get a copy of it.',
-        'Learn why it is processed and whether it is used for that purpose.',
-        'Know which third parties it has been shared with, in Türkiye or abroad.',
-        'Have it corrected if it is incomplete or wrong, and erased when the conditions are met.',
-        'Object to a decision against you made solely by automated processing.',
-        'Claim compensation if you suffer damage from unlawful processing.',
-      ],
-    },
-    {
-      title: 'How to contact us',
-      paragraphs: [
-        'Send your request to info@elis360news.com with enough information for us to verify your identity. We will reply free of charge within thirty days.',
       ],
     },
   ],

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       ELIS360 Headless
- * Description:       cms.elis360news.com'u yalnızca yönetim paneli + veri kaynağı yapar: önyüzü ana siteye yönlendirir, haber alanlarını (son dakika, özel haber, sponsorlu, video) ekler, yayın bildirimini ve önizlemeyi Next.js'e bağlar, bülten abonelerini saklar.
- * Version:           1.1.0
+ * Description:       cms.elis360news.com'u yalnızca yönetim paneli + veri kaynağı yapar: önyüzü ana siteye yönlendirir, haber alanlarını (içerik türü, son dakika, özel haber, sponsorlu, video) ve yazar profili alanlarını ekler, yayın bildirimini ve önizlemeyi Next.js'e bağlar, bülten abonelerini saklar.
+ * Version:           1.2.0
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  wp-graphql
@@ -34,6 +34,7 @@ function elis360_secret(string $name): string {
 /** Haber alanları: meta anahtarı => [GraphQL adı, tür, panel etiketi, açıklama] */
 function elis360_fields(): array {
 	return [
+		'_elis360_type'      => ['contentType', 'select', 'İçerik türü', 'Sitede rozet olarak gösterilir. Görüş içeriği (Analiz, Köşe yazısı) haberden ayrışır.'],
 		'_elis360_breaking'  => ['isBreaking', 'boolean', 'Son dakika', 'Header\'daki son dakika şeridinde gösterilir.'],
 		'_elis360_exclusive' => ['isExclusive', 'boolean', 'Özel haber', 'Manşette "Özel haber" etiketiyle çıkar.'],
 		'_elis360_sponsored' => ['isSponsored', 'boolean', 'Sponsorlu içerik', 'Sitede HER ZAMAN "Sponsorlu içerik" etiketiyle gösterilir. Kaldırılamaz.'],
@@ -41,6 +42,11 @@ function elis360_fields(): array {
 		'_elis360_video_url' => ['videoUrl', 'string', 'Video adresi (YouTube)', 'Doluysa haber video olarak işaretlenir.'],
 		'_elis360_duration'  => ['videoDuration', 'string', 'Video süresi', 'Örn. 04:32'],
 	];
+}
+
+/** İçerik türleri: değer => etiket. Sitedeki CONTENT_TYPES (src/lib/wp/types.ts) ile aynı olmalı. */
+function elis360_content_types(): array {
+	return ['haber' => 'Haber', 'analiz' => 'Analiz', 'roportaj' => 'Röportaj', 'kose-yazisi' => 'Köşe yazısı'];
 }
 
 /* ── 1. Başsız (headless) çalışma ─────────────────────────────────────────── */
@@ -92,6 +98,8 @@ function elis360_default_categories(): array {
 		'dunya'         => 'Dünya',
 		'video'         => 'Video',
 		'ozel-dosyalar' => 'Özel dosyalar',
+		// Cevap ve düzeltme (tekzip) metinleri — sitede /duzeltme-ve-cevap sayfasında listelenir.
+		'duzeltme-ve-cevap' => 'Düzeltme ve cevap',
 	];
 }
 
@@ -118,7 +126,7 @@ register_activation_hook(__FILE__, function () {
 add_action('init', function () {
 	foreach (elis360_fields() as $key => [, $type]) {
 		register_post_meta('post', $key, [
-			'type'              => $type,
+			'type'              => $type === 'boolean' ? 'boolean' : 'string',
 			'single'            => true,
 			'show_in_rest'      => false,
 			'sanitize_callback' => $type === 'boolean' ? 'rest_sanitize_boolean' : 'sanitize_text_field',
@@ -137,7 +145,13 @@ function elis360_render_box(WP_Post $post): void {
 		$value = get_post_meta($post->ID, $key, true);
 		$id    = esc_attr($key);
 		echo '<p style="margin:0 0 12px">';
-		if ($type === 'boolean') {
+		if ($type === 'select') {
+			printf('<label for="%1$s"><strong>%2$s</strong></label><br><select id="%1$s" name="%1$s" class="widefat">', $id, esc_html($label));
+			foreach (elis360_content_types() as $val => $text) {
+				printf('<option value="%s" %s>%s</option>', esc_attr($val), selected($value ?: 'haber', $val, false), esc_html($text));
+			}
+			echo '</select>';
+		} elseif ($type === 'boolean') {
 			printf(
 				'<label for="%1$s"><input type="checkbox" id="%1$s" name="%1$s" value="1" %2$s> <strong>%3$s</strong></label>',
 				$id,
@@ -166,6 +180,9 @@ add_action('save_post_post', function (int $post_id) {
 	foreach (elis360_fields() as $key => [, $type]) {
 		if ($type === 'boolean') {
 			update_post_meta($post_id, $key, !empty($_POST[$key]));
+		} elseif ($type === 'select') {
+			$val = isset($_POST[$key]) ? sanitize_key(wp_unslash($_POST[$key])) : 'haber';
+			update_post_meta($post_id, $key, array_key_exists($val, elis360_content_types()) ? $val : 'haber');
 		} else {
 			$val = isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : '';
 			if ($key === '_elis360_video_url' && $val !== '') {
@@ -183,6 +200,9 @@ add_action('graphql_register_types', function () {
 			'description' => 'ELIS360: ' . $label,
 			'resolve'     => function ($post) use ($key, $type) {
 				$v = get_post_meta($post->databaseId, $key, true);
+				if ($type === 'select') {
+					return array_key_exists((string) $v, elis360_content_types()) ? (string) $v : 'haber';
+				}
 				return $type === 'boolean' ? (bool) $v : ($v === '' ? null : (string) $v);
 			},
 		]);
@@ -296,3 +316,67 @@ add_action('manage_elis360_subscriber_posts_custom_column', function ($col, $id)
 		echo esc_html((string) get_post_meta($id, '_elis360_consent_at', true));
 	}
 }, 10, 2);
+
+/* ── 7. Yazar profili (BEDA: gerçek muhabir hesapları) ─────────────────────
+ * Biyografi: WordPress'in kendi "Biyografik bilgi" alanı (Profil). Ek alanlar aşağıda.
+ * Sitede /yazar/[kullanıcı-kısa-adı] sayfasında ve haber imzasında gösterilir.
+ * Not: "admin" gibi genel hesaplarla yayımlanan yazılar sitede "ELIS360 NEWS" imzasıyla çıkar.
+ */
+
+/** Kullanıcı alanları: meta anahtarı => [GraphQL adı, panel etiketi, açıklama] */
+function elis360_user_fields(): array {
+	return [
+		'elis360_job_title' => ['elis360JobTitle', 'Unvan', 'Örn. Muhabir, Editör, Sorumlu yazı işleri müdürü'],
+		'elis360_expertise' => ['elis360Expertise', 'Uzmanlık alanı', 'Örn. Göç, yerel yönetimler, çevre'],
+		'elis360_photo'     => ['elis360Photo', 'Profil fotoğrafı (adres)', 'Ortam → Ortam Kütüphanesi → fotoğrafı açın → "Dosya adresi"ni buraya yapıştırın. Kare fotoğraf önerilir.'],
+	];
+}
+
+function elis360_render_user_fields(WP_User $user): void {
+	echo '<h2>ELIS360 — yazar profili</h2><table class="form-table" role="presentation">';
+	wp_nonce_field('elis360_user_save', 'elis360_user_nonce');
+	foreach (elis360_user_fields() as $key => [, $label, $help]) {
+		printf(
+			'<tr><th><label for="%1$s">%2$s</label></th><td><input type="text" id="%1$s" name="%1$s" value="%3$s" class="regular-text"><p class="description">%4$s</p></td></tr>',
+			esc_attr($key),
+			esc_html($label),
+			esc_attr((string) get_user_meta($user->ID, $key, true)),
+			esc_html($help)
+		);
+	}
+	echo '</table>';
+}
+add_action('show_user_profile', 'elis360_render_user_fields');
+add_action('edit_user_profile', 'elis360_render_user_fields');
+
+function elis360_save_user_fields(int $user_id): void {
+	if (!isset($_POST['elis360_user_nonce']) || !wp_verify_nonce(sanitize_key($_POST['elis360_user_nonce']), 'elis360_user_save')) {
+		return;
+	}
+	if (!current_user_can('edit_user', $user_id)) {
+		return;
+	}
+	foreach (array_keys(elis360_user_fields()) as $key) {
+		$val = isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : '';
+		if ($key === 'elis360_photo' && $val !== '') {
+			$val = esc_url_raw($val, ['https']);
+		}
+		$val === '' ? delete_user_meta($user_id, $key) : update_user_meta($user_id, $key, $val);
+	}
+}
+add_action('personal_options_update', 'elis360_save_user_fields');
+add_action('edit_user_profile_update', 'elis360_save_user_fields');
+
+add_action('graphql_register_types', function () {
+	foreach (elis360_user_fields() as $key => [$gql, $label]) {
+		register_graphql_field('User', $gql, [
+			'type'        => 'String',
+			'description' => 'ELIS360: ' . $label,
+			'resolve'     => function ($user) use ($key) {
+				$v = get_user_meta($user->databaseId, $key, true);
+				return $v === '' ? null : (string) $v;
+			},
+		]);
+	}
+});
+

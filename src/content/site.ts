@@ -73,6 +73,9 @@ export const footer = {
       span: 'lg:col-span-2',
       links: [
         { label: 'Künye', href: '/kunye' },
+        { label: 'Hakkımızda ve finansman', href: '/hakkimizda' },
+        { label: 'Yayın ilkeleri', href: '/kunye#yayin-ilkeleri' },
+        { label: 'Düzeltme ve cevap', href: '/duzeltme-ve-cevap' },
         { label: 'Haber ihbarı ve iletişim', href: '/iletisim' },
         { label: 'RSS', href: '/rss.xml' },
       ],

@@ -40,13 +40,15 @@ export const kunye: { rows: KunyeRow[] } = {
 
 export const principles = {
   intro:
-    'ELIS360 NEWS, Basın Meslek İlkeleri’ni ve uluslararası gazetecilik etik ilkelerini benimser. Aşağıdaki ilkeler, haber merkezimizin her gün uyduğu kurallardır.',
+    'ELIS360 NEWS, Basın Meslek İlkeleri’ni, Avrupa Basın Özgürlüğü Şartı’nı (European Charter on Freedom of the Press) ve uluslararası gazetecilik etik ilkelerini benimser. Aşağıdaki ilkeler, haber merkezimizin her gün uyduğu kurallardır.',
   items: [
+    { title: 'Bağımsızlık', text: 'Haber kararlarını yalnızca yazı işlerimiz verir. Yayın sahibi, reklam verenler, sponsorlar ve destek veren kurumlar habere müdahale edemez. Sahiplik ve finansman bilgimiz Hakkımızda sayfasında açıktır.' },
     { title: 'Doğruluk', text: 'Habere konu olan bilgiyi en az iki bağımsız kaynaktan doğrularız. Doğrulayamadığımız iddiaları haber olarak sunmayız; iddia olduğunu açıkça belirtiriz.' },
     { title: 'Kaynak gizliliği', text: 'Kimliğinin gizli kalmasını isteyen haber kaynaklarının adını hiçbir koşulda açıklamayız.' },
     { title: 'Tarafsızlık ve cevap hakkı', text: 'Haberde adı geçen kişi ve kurumlara görüş bildirme imkânı tanırız. Cevap ve düzeltme talepleri iletişim formumuzdan iletilebilir.' },
     { title: 'Görüntü etiği', text: 'Görüntüleri anlamını değiştirecek biçimde düzenlemeyiz. Çocukların ve mağdurların kimliğini korur, şiddet içeren görüntüleri yalnızca kamu yararı varsa ve uyarıyla yayımlarız.' },
     { title: 'Reklam ve haber ayrımı', text: 'Sponsorlu içerikler “Sponsorlu içerik” etiketiyle, haberden açıkça ayrılarak yayımlanır ve arama motorlarında haber olarak listelenmez.' },
+    { title: 'Haber ve görüş ayrımı', text: 'Her içeriğin türü (Haber, Analiz, Röportaj, Köşe yazısı) başlığın üstünde belirtilir. Analiz ve köşe yazıları yazarlarının görüşüdür; haber metinlerine görüş katmayız.' },
   ],
   corrections:
     'Yayımladığımız bir haberde hata fark edildiğinde, düzeltmeyi gecikmeden yapar ve haberin sonuna düzeltmenin ne olduğunu ve ne zaman yapıldığını not ederiz. Düzeltme talepleri için iletişim formunda “Düzeltme veya cevap hakkı” konusunu seçebilirsiniz.',

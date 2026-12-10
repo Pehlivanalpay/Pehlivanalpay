@@ -1,5 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { ContentTypeBadge } from './ContentTypeBadge'
+import { YouTubeEmbed } from '@/components/consent/YouTubeEmbed'
 import { LatestList } from './LatestList'
 import { ShareLinks } from './ShareLinks'
 import { CategoryTag } from '@/components/ui/CategoryTag'
@@ -45,14 +47,15 @@ export function ArticleView({ post, latest, preview = false }: { post: NewsArtic
             </nav>
 
             {post.isSponsored && (
-              <p className="mb-5">
-                <span className="inline-block border-[1.5px] border-ink px-[11px] py-[5px] font-mono text-meta-xs font-semibold uppercase">Sponsorlu içerik</span>
-                {post.sponsorName && <span className="ml-3 font-mono text-meta-xs uppercase tracking-[0.2em] text-ink-muted">{post.sponsorName}</span>}
+              <p className="mb-5 flex flex-wrap items-center gap-3">
+                <ContentTypeBadge post={post} />
+                {post.sponsorName && <span className="font-mono text-meta-xs uppercase tracking-[0.2em] text-ink-muted">{post.sponsorName}</span>}
               </p>
             )}
 
             <p className="mb-4 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 font-mono text-meta font-semibold uppercase">
               {post.isExclusive && <span className="bg-accent px-2.5 py-[5px] text-meta-xs text-white">Özel haber</span>}
+              {!post.isSponsored && <ContentTypeBadge post={post} always />}
               {post.category && <CategoryTag className="!px-2.5 !py-[5px] !text-meta-xs">{post.category.name}</CategoryTag>}
             </p>
 
@@ -63,12 +66,18 @@ export function ArticleView({ post, latest, preview = false }: { post: NewsArtic
                 tarihleri — sayfa yenilenince değişmez; güncelleme ilk yayım tarihini ezmez). Şemadaki
                 datePublished / dateModified ile aynı değer (isoTR). */}
             <dl className="mb-8 flex max-w-[720px] flex-wrap gap-x-6 gap-y-1.5 border-y border-ink/15 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-              {post.author && (
-                <div className="flex gap-2">
-                  <dt>Hazırlayan:</dt>
-                  <dd className="text-ink">{post.author}</dd>
-                </div>
-              )}
+              <div className="flex gap-2">
+                <dt>{post.contentType === 'kose-yazisi' ? 'Yazar:' : 'Hazırlayan:'}</dt>
+                <dd className="text-ink">
+                  {post.author ? (
+                    <Link href={`/yazar/${post.author.slug}`} rel="author" className="border-b border-accent">
+                      {post.author.name}
+                    </Link>
+                  ) : (
+                    'ELIS360 NEWS'
+                  )}
+                </dd>
+              </div>
               <div className="flex gap-2">
                 <dt>Yayımlanma:</dt>
                 <dd>
@@ -90,16 +99,7 @@ export function ArticleView({ post, latest, preview = false }: { post: NewsArtic
             </dl>
 
             {yt ? (
-              <div className="relative mb-8 aspect-video bg-ink">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${yt}`}
-                  title={`Video: ${post.title}`}
-                  loading="lazy"
-                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  className="absolute inset-0 h-full w-full border-0"
-                />
-              </div>
+              <YouTubeEmbed id={yt} title={post.title} />
             ) : post.image ? (
               <figure className="mb-8">
                 {/* LCP öğesi: tembel yükleme yok, yüksek öncelik + <head> önyüklemesi (şartname §2.3). */}

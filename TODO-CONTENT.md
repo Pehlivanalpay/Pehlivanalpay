@@ -16,6 +16,11 @@ Durum: ☐ bekliyor · ☑ tamam
 
 | ☐ | Kurumsal alan adı + yönlendirme kilidi | `src/content/corporate.ts` | `CORPORATE_URL` (şu an www.elis360medya.com varsayılıyor). Kurumsal site canlıya çıkınca `CORPORATE_REDIRECTS_ENABLED = true` → eski ajans adresleri oraya 301. Kapalıyken bu adresler 404. |
 
+| ☐ | **Sahiplik ve finansman** (BEDA): yayın sahibi ve ortaklık yapısı, gelir kaynakları, hibe/destekler, ilişkili kuruluşlar | `src/content/editorial.ts` → `about` | `TODO(müşteri)` satırları. İlişkili kuruluşlar (ör. kurumsal ajans) açıkça yazılmalı — çıkar çatışması değerlendirmesi. |
+| ☐ | Editoryal ve yasal metinlerin onayı: Hakkımızda, Düzeltme ve cevap, Çerez politikası, Kullanım koşulları, KVKK | `src/content/editorial.ts`, `legal.ts` | Taslak metinler; müşteri ve hukuk danışmanı okumalı. |
+| ☐ | Muhabir hesapları ve profilleri (ad soyad, biyografi, unvan, uzmanlık, fotoğraf) | WordPress → Kullanıcılar | `wordpress/README.md` § 5. "admin" ile yayımlanan haber "ELIS360 NEWS" imzası alır. |
+| ☐ | WordPress eklentisi 1.2.0 yükle + "Düzeltme ve cevap" kategorisi | WordPress | Eklentiyi "Mevcut olanı değiştir" ile yükleyince etkinleştirme adımı çalışmaz: kategoriyi elle açın (ad: Düzeltme ve cevap, kısa ad: `duzeltme-ve-cevap`). |
+
 ## Sonra
 
 | # | İçerik | Nerede |

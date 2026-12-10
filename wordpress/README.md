@@ -37,8 +37,8 @@ WordPress → **Eklentiler → Yeni ekle**:
 
 1. **WPGraphQL** (yazarı: WPGraphQL) → kur → etkinleştir
 2. **ELIS360 Headless** (bu klasör) → *Eklenti yükle* → `elis360-headless.zip` → etkinleştir
-   - Etkinleştirince kategoriler (Gündem, Türkiye, İzmir ve Ege, Dünya, Video, Özel dosyalar)
-     kendiliğinden oluşur ve kalıcı bağlantılar "Yazı adı" yapılır.
+   - Etkinleştirince kategoriler (Gündem, Türkiye, İzmir ve Ege, Dünya, Video, Özel dosyalar,
+     Düzeltme ve cevap) kendiliğinden oluşur ve kalıcı bağlantılar "Yazı adı" yapılır.
 
 Ayrıca önerilen (isteğe bağlı): iki adımlı giriş için **Two Factor** eklentisi.
 
@@ -67,7 +67,15 @@ satırlardan birinin tırnak içindeki kısmını kopyalayın (iki ayrı satır,
 | **Yazar** | Kendi yazısını yazar ve yayımlar |
 | **Katkıda bulunan** | Yazar ama yayımlayamaz; editör onaylar |
 
-Yönetici (admin) hesabını günlük işte kullanmayın.
+Yönetici (admin) hesabını günlük işte kullanmayın. **"admin" gibi genel hesaplarla yayımlanan haberler
+sitede yazar adı yerine "ELIS360 NEWS" imzasıyla çıkar** — her muhabir kendi hesabıyla yayımlamalı (BEDA).
+
+**Yazar profili (her muhabir için, Kullanıcılar → Profil):**
+- **Ad / Soyad** ve **Herkese açık olarak şu şekilde göster** → ad soyad (unvan eklemeyin)
+- **Biyografik bilgi** → 2–3 cümle: hangi konuları izlediği, deneyimi
+- **ELIS360 — yazar profili** bölümü: **Unvan** (Muhabir, Editör…), **Uzmanlık alanı**,
+  **Profil fotoğrafı (adres)**: Ortam Kütüphanesi'ne kare fotoğraf yükleyin → "Dosya adresi"ni kopyalayıp yapıştırın
+- Profil sayfası: `www.elis360news.com/yazar/<kullanıcı-adı>` — ilk haberi yayımlanınca açılır.
 
 **Önizleme kullanıcısı:** önizlemenin taslakları okuyabilmesi için bir hesap gerekir.
 Kendi editör hesabınızda **Profil → Uygulama Parolaları** → ad: `vercel-onizleme` → *Yeni ekle* →
@@ -91,13 +99,21 @@ Değişkenleri girdikten sonra **yeniden dağıtın** (Deployments → Redeploy)
 
 Yazı ekranının sağında **"ELIS360 — haber ayarları"** kutusu:
 
+- **İçerik türü** — Haber / Analiz / Röportaj / Köşe yazısı. Sitede başlığın üstünde rozet olarak çıkar;
+  görüş içerikleri (Analiz, Köşe yazısı) kırmızı rozetle haberden ayrışır. Varsayılan: Haber.
 - **Son dakika** — şu an sitede kullanılmıyor (şerit 2026-11'de kaldırıldı); işaretlemek zararsız
 - **Özel haber** — manşette kırmızı "Özel haber" rozeti; en yeni özel haber manşete çıkar
 - **Sponsorlu içerik** — sitede HER ZAMAN "Sponsorlu içerik" etiketiyle çıkar, haber listelerine
   karışmaz, arama motorlarında haber olarak sıralanmaz. Bu etiket kaldırılamaz (editoryal yükümlülük).
-- **Video adresi** — YouTube bağlantısı; doluysa yazı sayfasında video oynatıcı çıkar
+- **Video adresi** — YouTube bağlantısı; doluysa yazı sayfasında video oynatıcı çıkar. Oynatıcı okur izin
+  verene kadar YouTube'a bağlanmaz (çerez onayı). Yazı metnine gömülen YouTube videosu ise bağlantıya
+  dönüşür — ana videoyu bu alana girin.
 - **Öne çıkan görsel** — kartlarda ve paylaşımda kullanılır. *Alternatif metin* alanını doldurun
   (görme engelli okurlar ve Google için).
+
+**Düzeltme ve cevap (tekzip) metinleri:** "Düzeltme ve cevap" kategorisinde yayımlayın; sitedeki
+/duzeltme-ve-cevap sayfasında listelenir. Düzeltilen haberin sonuna düzeltme notu ekleyin — ilk yayım
+tarihi değişmez, sitede "Güncellenme" tarihi görünür.
 
 Yayımla'ya basınca site birkaç saniye içinde güncellenir. Yayından kaldırınca da (taslağa çek / çöpe at)
 anında kaybolur.

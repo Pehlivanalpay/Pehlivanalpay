@@ -1,7 +1,7 @@
 import 'server-only'
-import { fixtureArticle, fixturePosts } from './fixtures'
+import { fixtureArticle, fixtureAuthors, fixturePosts } from './fixtures'
 import { sanitizeArticle, toPlainText } from './sanitize'
-import type { NewsArticle, NewsCategory, NewsPost } from './types'
+import { isContentType, type AuthorProfile, type NewsArticle, type NewsAuthor, type NewsCategory, type NewsPost } from './types'
 
 /**
  * WordPress (WPGraphQL) veri katmanı.
@@ -32,10 +32,10 @@ export const POSTS_TAG = 'posts'
 // date/modified: WPGraphQL'de saat dilimsiz yerel saattir — GMT sürümleri alınıp UTC'ye çevrilir (utc()).
 const POST_FIELDS = /* GraphQL */ `
   databaseId slug title dateGmt modifiedGmt excerpt
-  author { node { name } }
+  author { node { name slug } }
   categories(first: 10) { nodes { name slug } }
   featuredImage { node { sourceUrl altText mediaDetails { width height } } }
-  isBreaking isExclusive isSponsored sponsorName videoUrl videoDuration
+  isBreaking isExclusive isSponsored sponsorName videoUrl videoDuration contentType
 `
 
 type GqlPost = {
@@ -46,7 +46,7 @@ type GqlPost = {
   modifiedGmt: string
   excerpt: string | null
   content?: string | null
-  author: { node: { name: string } } | null
+  author: { node: { name: string; slug: string } } | null
   categories: { nodes: NewsCategory[] } | null
   featuredImage: { node: { sourceUrl: string; altText: string | null; mediaDetails: { width: number; height: number } | null } } | null
   isBreaking: boolean | null
@@ -55,6 +55,7 @@ type GqlPost = {
   sponsorName: string | null
   videoUrl: string | null
   videoDuration: string | null
+  contentType: string | null
 }
 
 async function gql<T>(query: string, variables: Record<string, unknown>, opts: { preview?: boolean; tags?: string[] } = {}): Promise<T> {
@@ -82,6 +83,13 @@ async function gql<T>(query: string, variables: Record<string, unknown>, opts: {
 /** WPGraphQL GMT tarihi ("2026-11-18T17:45:00") → ISO UTC ("2026-11-18T17:45:00Z") */
 const utc = (s: string) => (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`)
 
+/** Kurulumdan kalan genel hesaplar gerçek yazar sayılmaz (şartname §4: "Admin" yerine gerçek muhabir). */
+const GENERIC_ACCOUNTS = new Set(['admin', 'administrator', 'yonetici', 'editor', 'elis360'])
+function toAuthor(a: { name: string; slug: string } | null | undefined): NewsAuthor | null {
+  if (!a?.slug || !a.name || GENERIC_ACCOUNTS.has(a.slug.toLowerCase()) || GENERIC_ACCOUNTS.has(a.name.toLowerCase())) return null
+  return { name: a.name, slug: a.slug }
+}
+
 function normalize(p: GqlPost): NewsPost {
   const categories = p.categories?.nodes ?? []
   const img = p.featuredImage?.node
@@ -92,7 +100,8 @@ function normalize(p: GqlPost): NewsPost {
     excerpt: toPlainText(p.excerpt ?? ''),
     date: utc(p.dateGmt),
     modified: utc(p.modifiedGmt),
-    author: p.author?.node.name ?? null,
+    author: toAuthor(p.author?.node),
+    contentType: isContentType(p.contentType) ? p.contentType : 'haber',
     category: categories[0] ?? null,
     categories,
     image: img?.sourceUrl
@@ -204,24 +213,85 @@ export type PostsPage = { posts: NewsPost[]; endCursor: string | null; hasNextPa
  * Sayfalı liste (kategori ve son dakika sayfaları). WPGraphQL imleç (cursor) tabanlıdır:
  * sonraki sayfa için önceki yanıtın `endCursor` değeri `after` olarak verilir.
  */
-export async function getPostsPage({ first = 24, category, breaking, after }: { first?: number; category?: string; breaking?: boolean; after?: string | null }): Promise<PostsPage> {
+export async function getPostsPage({
+  first = 24,
+  category,
+  breaking,
+  author,
+  after,
+}: {
+  first?: number
+  category?: string
+  breaking?: boolean
+  /** Yazar profil sayfası: WordPress kullanıcı kısa adı (user_nicename). */
+  author?: string
+  after?: string | null
+}): Promise<PostsPage> {
   if (!WP_URL) {
     if (!usingFixtures) return { posts: [], endCursor: null, hasNextPage: false }
     const all = fixturePosts
       .filter((p) => (category ? p.categories.some((c) => c.slug === category) : true))
       .filter((p) => (breaking ? p.isBreaking : true))
+      .filter((p) => (author ? p.author?.slug === author : true))
       .filter((p) => !p.isSponsored)
     const start = after ? Number(after) || 0 : 0
     return { posts: all.slice(start, start + first), endCursor: String(start + first), hasNextPage: start + first < all.length }
   }
-  const where = ['orderby: { field: DATE, order: DESC }', category ? 'categoryName: $category' : '', breaking ? 'isBreaking: true' : '', 'isSponsored: false']
+  const where = [
+    'orderby: { field: DATE, order: DESC }',
+    category ? 'categoryName: $category' : '',
+    author ? 'authorName: $author' : '',
+    breaking ? 'isBreaking: true' : '',
+    'isSponsored: false',
+  ]
     .filter(Boolean)
     .join(', ')
   const data = await gql<{ posts: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: GqlPost[] } }>(
-    `query Page($first: Int!, $after: String${category ? ', $category: String' : ''}) {
+    `query Page($first: Int!, $after: String${category ? ', $category: String' : ''}${author ? ', $author: String' : ''}) {
       posts(first: $first, after: $after, where: { ${where} }) { pageInfo { hasNextPage endCursor } nodes { ${POST_FIELDS} } }
     }`,
-    { first, after: after ?? null, ...(category ? { category } : {}) },
+    { first, after: after ?? null, ...(category ? { category } : {}), ...(author ? { author } : {}) },
   )
   return { posts: data.posts.nodes.map(normalize), endCursor: data.posts.pageInfo.endCursor, hasNextPage: data.posts.pageInfo.hasNextPage }
+}
+
+/* ── Yazarlar ─────────────────────────────────────────────────────────────── */
+
+type GqlUser = {
+  name: string
+  slug: string
+  description: string | null
+  elis360Photo: string | null
+  elis360JobTitle: string | null
+  elis360Expertise: string | null
+}
+const USER_FIELDS = 'name slug description elis360Photo elis360JobTitle elis360Expertise'
+
+function toProfile(u: GqlUser): AuthorProfile | null {
+  const a = toAuthor(u)
+  if (!a) return null
+  return {
+    ...a,
+    bio: u.description ? toPlainText(u.description) : null,
+    photo: u.elis360Photo ? { src: u.elis360Photo, alt: u.name } : null,
+    jobTitle: u.elis360JobTitle || null,
+    expertise: u.elis360Expertise || null,
+  }
+}
+
+/**
+ * Yazar profili. WPGraphQL kullanıcıları yalnızca yayımlanmış yazısı varsa herkese açık döndürür —
+ * yazısı olmayan hesap için profil sayfası 404 verir.
+ */
+export async function getAuthor(slug: string): Promise<AuthorProfile | null> {
+  if (!WP_URL) return usingFixtures ? (fixtureAuthors.find((a) => a.slug === slug) ?? null) : null
+  const data = await gql<{ user: GqlUser | null }>(`query Author($slug: ID!) { user(id: $slug, idType: SLUG) { ${USER_FIELDS} } }`, { slug })
+  return data.user ? toProfile(data.user) : null
+}
+
+/** Site haritası için yazar kısa adları (yayımlanmış yazısı olanlar). */
+export async function getAllAuthors(): Promise<NewsAuthor[]> {
+  if (!WP_URL) return usingFixtures ? fixtureAuthors.map(({ name, slug }) => ({ name, slug })) : []
+  const data = await gql<{ users: { nodes: GqlUser[] } }>(`query Authors { users(first: 100) { nodes { ${USER_FIELDS} } } }`, {})
+  return data.users.nodes.map(toAuthor).filter((a): a is NewsAuthor => a !== null)
 }

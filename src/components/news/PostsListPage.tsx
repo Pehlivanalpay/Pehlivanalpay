@@ -17,6 +17,8 @@ export function PostsListPage({
   basePath,
   isFirst,
   emptyText = 'Bu bölümde henüz yayımlanmış haber yok.',
+  showLead = true,
+  aside,
 }: {
   label: string
   title: string
@@ -25,9 +27,14 @@ export function PostsListPage({
   basePath: string
   isFirst: boolean
   emptyText?: string
+  /** false: manşet yok, hepsi kart (yazar profili). */
+  showLead?: boolean
+  /** Başlık alanında açıklamanın altına (yazar fotoğrafı, biyografi). */
+  aside?: React.ReactNode
 }) {
   const [lead, ...rest] = page.posts
-  const grid = isFirst ? rest : page.posts
+  const withLead = isFirst && showLead
+  const grid = withLead ? rest : page.posts
   return (
     <main>
       <section aria-labelledby="liste-baslik" className="border-b border-rule bg-paper-cream">
@@ -54,6 +61,7 @@ export function PostsListPage({
             {title}
           </h1>
           {description && <p className="max-w-[720px] text-lead font-light text-ink-body">{description}</p>}
+          {aside}
         </div>
       </section>
 
@@ -67,7 +75,7 @@ export function PostsListPage({
           </div>
         ) : (
           <>
-            {isFirst && lead && (
+            {withLead && lead && (
               <div className="mb-16 grid grid-cols-1 lg:grid-cols-12 lg:gap-x-6">
                 <div className="min-w-0 lg:col-span-8">
                   <LeadStory post={lead} variant="portal" as="h2" />
@@ -76,7 +84,7 @@ export function PostsListPage({
             )}
             {grid.length > 0 && (
               <>
-                <h2 className="sr-only">{isFirst ? 'Diğer haberler' : 'Daha eski haberler'}</h2>
+                <h2 className="sr-only">{withLead ? 'Diğer haberler' : isFirst ? 'Haberler' : 'Daha eski haberler'}</h2>
                 <CardGrid>
                   {grid.map((p) => (
                     <NewsCard key={p.id} post={p} />

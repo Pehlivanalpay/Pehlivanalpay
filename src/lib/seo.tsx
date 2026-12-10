@@ -50,7 +50,10 @@ export function organizationLd() {
     areaServed: { '@type': 'Country', name: 'Türkiye' },
     knowsLanguage: ['tr'],
     publishingPrinciples: `${SITE_URL}/kunye#yayin-ilkeleri`,
-    correctionsPolicy: `${SITE_URL}/kunye#duzeltme`,
+    ownershipFundingInfo: `${SITE_URL}/hakkimizda#sahiplik-ve-finansman`,
+    correctionsPolicy: `${SITE_URL}/duzeltme-ve-cevap`,
+    verificationFactCheckingPolicy: `${SITE_URL}/kunye#yayin-ilkeleri`,
+    actionableFeedbackPolicy: `${SITE_URL}/duzeltme-ve-cevap#cevap-hakki`,
     ethicsPolicy: `${SITE_URL}/kunye#yayin-ilkeleri`,
     masthead: `${SITE_URL}/kunye`,
     contactPoint: {

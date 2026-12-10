@@ -1,3 +1,4 @@
+import { CookieConsent } from '@/components/consent/CookieConsent'
 import { AdSlot } from '@/components/header/AdSlot'
 import { BreakingBar } from '@/components/header/BreakingBar'
 import { Masthead } from '@/components/header/Masthead'
@@ -50,6 +51,7 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
 
       <Footer locale={locale} />
       <WhatsAppFloat locale={locale} />
+      <CookieConsent />
     </>
   )
 }
