@@ -1,9 +1,11 @@
 /**
  * Dil ve rota yapılandırması. Haber sitesi yalnızca Türkçe (2026-11-28).
- * İngilizce kurumsal sayfalar www.elis360medya.com/en altında; eski /en adresleri oraya 308 ile yönlenir
+ * İngilizce kurumsal sayfalar www.elis360medya.com/en altında; eski /en adresleri oraya 301 ile yönlenir
  * (next.config.ts). `Locale` türü ve ui.ts'teki İngilizce sözlük, ileride İngilizce haber bölümü
  * açılırsa diye korunuyor.
  */
+import { RSS_ALTERNATE } from '@/lib/seo'
+
 export type Locale = 'tr' | 'en'
 
 /** İngilizce sürüm yayında değil: dil anahtarı, hreflang ve site haritasında İngilizce yok. */
@@ -27,7 +29,7 @@ export function alternates(key: RouteKey, locale: Locale) {
     canonical: ROUTES[key][locale],
     languages: EN_LIVE ? { tr: ROUTES[key].tr, en: ROUTES[key].en, 'x-default': ROUTES[key].tr } : undefined,
     // Sayfa düzeyindeki alternates layout'takini ezer; RSS bağlantısı burada da verilir
-    types: { 'application/rss+xml': [{ url: '/rss.xml', title: 'ELIS360 NEWS' }] },
+    types: RSS_ALTERNATE,
   }
 }
 

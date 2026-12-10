@@ -14,6 +14,7 @@ export function NewsThumb({
   size = 'md',
   tone = 'light',
   className,
+  priority,
   children,
 }: {
   post: NewsPost
@@ -23,6 +24,7 @@ export function NewsThumb({
   size?: 'sm' | 'md' | 'lg'
   tone?: 'light' | 'dark'
   className?: string
+  priority?: boolean
   children?: React.ReactNode
 }) {
   const play = { sm: 'h-[30px] w-[30px]', md: 'h-[44px] w-[44px]', lg: 'h-[52px] w-[52px]' }[size]
@@ -45,6 +47,7 @@ export function NewsThumb({
       label={label}
       ratio={ratio}
       sizes={sizes}
+      priority={priority}
       className={`${tone === 'dark' && !post.image ? '[&>div]:!bg-[#2A3038] [&>div]:!text-onDark-glass' : ''} ${className ?? ''}`}
       labelClassName={size === 'sm' ? 'text-[9px] tracking-[0.14em]' : 'text-[11px] tracking-[0.2em]'}
     >

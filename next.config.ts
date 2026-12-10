@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { CORPORATE_URL } from './src/content/corporate'
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -25,10 +26,11 @@ const nextConfig: NextConfig = {
       },
     ]
   },
-  // Eski adresler → yeni sayfa yapısı (2026-11). Kalıcı: arama motorları yeni adresi öğrenir.
+  // Yönlendirmeler — hepsi 301 (BEDA şartnamesi §2.1).
+  // Alan adı düzeyindeki yönlendirmeler (http → https, elis360news.com → www) cPanel .htaccess'te yapılır;
+  // burada host/www/https yönlendirmesi YOK — olursa .htaccess ile döngü (ERR_TOO_MANY_REDIRECTS) riski doğar.
   async redirects() {
-    // 2026-11-28: elis360news.com haber sitesi oldu; kurumsal sayfalar www.elis360medya.com'a taşındı.
-    const MEDYA = 'https://www.elis360medya.com'
+    // 2026-11-28: elis360news.com haber sitesi oldu; eski ajans sayfaları kurumsal alan adına taşındı.
     const corporate: [string, string][] = [
       ['/fikserlik', '/fixer-in-turkiye'],
       ['/fixer-in-turkiye', '/fixer-in-turkiye'],
@@ -39,12 +41,13 @@ const nextConfig: NextConfig = {
       ['/haberler', '/projeler'],
     ]
     return [
-      ...corporate.map(([source, to]) => ({ source, destination: `${MEDYA}${to}`, permanent: true })),
-      { source: '/en', destination: `${MEDYA}/en`, permanent: true },
-      { source: '/en/:path*', destination: `${MEDYA}/en/:path*`, permanent: true },
-      // Eski haber portalı adresleri → yeni yapı (yazılar /haber/[slug]'da kalır)
-      { source: '/haber', destination: '/', permanent: true },
-      { source: '/haber/kategori/:slug', destination: '/:slug', permanent: true },
+      ...corporate.map(([source, to]) => ({ source, destination: `${CORPORATE_URL}${to}`, statusCode: 301 as const })),
+      { source: '/en', destination: `${CORPORATE_URL}/en`, statusCode: 301 as const },
+      { source: '/en/:path*', destination: `${CORPORATE_URL}/en/:path*`, statusCode: 301 as const },
+      // Eski haber portalı adresleri (Google dizininde) → yeni yapı. Yazılar /haber/[slug]'da kalır.
+      { source: '/haber', destination: '/', statusCode: 301 as const },
+      { source: '/haber/kategori', destination: '/', statusCode: 301 as const },
+      { source: '/haber/kategori/:slug', destination: '/:slug', statusCode: 301 as const },
     ]
   },
   images: {

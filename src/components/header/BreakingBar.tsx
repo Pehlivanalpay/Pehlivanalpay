@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { newsTime } from '@/lib/format'
+import { isoTR, newsTime } from '@/lib/format'
 import { getPosts } from '@/lib/wp/client'
 
 /**
@@ -18,14 +18,18 @@ export async function BreakingBar() {
   const [first, second] = items
 
   return (
-    <section aria-label="Son dakika şeridi" className="surface-dark glass-fx relative z-20 bg-glass">
+    <section aria-label="Son dakika şeridi" className="surface-dark glass-fx relative z-20 overflow-x-clip bg-glass">
       <div className="shell flex min-h-[46px] flex-wrap items-center gap-x-5">
-        {/* Kırmızı blok kabın sol kenarına taşar: negatif kenar boşluğu = kenar boşluğu */}
-        <Link href="/son-dakika" className="-ml-edge inline-flex items-center self-stretch bg-accent px-4 font-mono text-meta font-semibold uppercase text-white">
-          <span className="pl-edge">Son dakika</span>
+        {/* Kırmızı blok her ekran genişliğinde pencerenin sol kenarına kadar uzanır (::before), yazı ise
+            içerik hizasında (logo ve menüyle aynı çizgi) — 2560 px'te de kaymaz. */}
+        <Link
+          href="/son-dakika"
+          className="relative inline-flex items-center self-stretch bg-accent pr-4 font-mono text-meta font-semibold uppercase text-white before:absolute before:inset-y-0 before:right-full before:w-[100vw] before:bg-accent before:content-['']"
+        >
+          Son dakika
         </Link>
         <Link href={`/haber/${first.slug}`} className="inline-flex min-h-[46px] min-w-0 flex-1 items-center gap-3 text-[14px] text-white lg:flex-none">
-          <time dateTime={first.date} className="hidden font-mono text-[11px] text-onDark-glass sm:inline">
+          <time dateTime={isoTR(first.date)} className="hidden font-mono text-[11px] text-onDark-glass sm:inline">
             {newsTime(first.date)}
           </time>
           <span className="line-clamp-2 min-w-0 py-1.5 leading-snug lg:line-clamp-1">{first.title}</span>

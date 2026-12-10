@@ -15,8 +15,6 @@ export const site = {
   email: 'info@elis360news.com',
   /** Logonun altındaki alt başlık (PDF). */
   tagline: 'Haber • Gündem • Dosya • Video',
-  /** Kurumsal site (eski elis360news.com içeriği) — 2026-11-28'de taşındı. */
-  corporateUrl: 'https://www.elis360medya.com',
 
   /** WhatsApp hattı — wa.me bağlantısı için uluslararası biçim, yalnızca rakam. Boşken düğmeler gizlenir. */
   whatsapp: '905432288921' as string,
@@ -30,9 +28,6 @@ export const site = {
     { name: 'Instagram', href: PLACEHOLDER_HREF }, // check-placeholders: ignore
     { name: 'YouTube', href: PLACEHOLDER_HREF }, // check-placeholders: ignore
   ] satisfies SocialLink[],
-
-  /** Konum algılanamazsa (yerel geliştirme, bot) gösterilecek şehir. */
-  fallbackLocation: { city: 'İzmir', latitude: 38.4237, longitude: 27.1428 },
 
   /** Servis barındaki saatler. İlki vurgulu (yerel) saattir. */
   clocks: [
@@ -80,7 +75,6 @@ export const footer = {
         { label: 'Künye', href: '/kunye' },
         { label: 'Haber ihbarı ve iletişim', href: '/iletisim' },
         { label: 'RSS', href: '/rss.xml' },
-        { label: 'ELIS360 Medya', href: 'https://www.elis360medya.com' },
       ],
     },
   ],

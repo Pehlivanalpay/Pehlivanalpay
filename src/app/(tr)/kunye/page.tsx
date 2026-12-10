@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { kunye, principles } from '@/content/kunye'
-import { ogDefaults } from '@/lib/seo'
+import { ogDefaults, pageAlternates } from '@/lib/seo'
 
 const description = 'ELIS360 NEWS künyesi: yayın sahibi, sorumlu müdür, iletişim bilgileri, yayın ilkeleri ve düzeltme politikası.'
 
 export const metadata: Metadata = {
   title: 'Künye ve yayın ilkeleri',
   description,
-  alternates: { canonical: '/kunye' },
+  alternates: pageAlternates('/kunye'),
   openGraph: { ...ogDefaults, title: 'Künye ve yayın ilkeleri – ELIS360 NEWS', description, url: '/kunye' },
 }
 

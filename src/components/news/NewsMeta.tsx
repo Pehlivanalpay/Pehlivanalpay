@@ -1,5 +1,5 @@
 import { CategoryTag } from '@/components/ui/CategoryTag'
-import { newsTime } from '@/lib/format'
+import { isoTR, newsTime } from '@/lib/format'
 import type { NewsPost } from '@/lib/wp/types'
 
 /** Kategori etiketi + saat (+ isteğe bağlı kaynak). */
@@ -34,7 +34,7 @@ export function NewsMeta({
         </CategoryTag>
       )}
       {!hideTime && (
-        <time dateTime={post.date} className={`tracking-[0.2em] ${muted}`}>
+        <time dateTime={isoTR(post.date)} className={`tracking-[0.2em] ${muted}`}>
           {showDuration && post.videoDuration ? post.videoDuration : newsTime(post.date)}
         </time>
       )}

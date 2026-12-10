@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { PostsListPage } from '@/components/news/PostsListPage'
-import { breadcrumbLd, JsonLd, ogDefaults } from '@/lib/seo'
+import { breadcrumbLd, JsonLd, ogDefaults, pageAlternates } from '@/lib/seo'
 import { getPostsPage } from '@/lib/wp/client'
 
 const description = 'Türkiye’den ve dünyadan son dakika haberleri; en yeni gelişmeler en üstte.'
@@ -12,7 +12,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return {
     title: 'Son dakika haberleri',
     description,
-    alternates: { canonical: '/son-dakika' },
+    alternates: pageAlternates('/son-dakika'),
     openGraph: { ...ogDefaults, title: 'Son dakika haberleri – ELIS360 NEWS', description, url: '/son-dakika' },
     ...(sonra ? { robots: { index: false, follow: true } } : {}),
   }

@@ -1,8 +1,20 @@
 import { PLACEHOLDER_HREF, site } from '@/content/site'
 
-/** Sitenin kanonik adresi (derleme anında NEXT_PUBLIC_SITE_URL). */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.elis360news.com').replace(/\/$/, '')
+/**
+ * Sitenin TEK kanonik adresi. metadataBase, canonical, sitemap, RSS ve JSON-LD hep bunu kullanır.
+ * Ortam değişkenine bağlı değildir: yanlış bir NEXT_PUBLIC_SITE_URL kanonik adresleri bozamasın.
+ */
+export const SITE_URL = 'https://www.elis360news.com'
 export const ORG_ID = `${SITE_URL}/#organization`
+
+/** RSS keşif bağlantısı (<link rel="alternate" type="application/rss+xml">) — her HTML sayfasında. */
+export const RSS_ALTERNATE = { 'application/rss+xml': [{ url: '/rss.xml', title: 'ELIS360 NEWS' }] }
+
+/**
+ * Sayfa düzeyi `alternates`. Next, sayfadaki alternates ile layout'takini birleştirmez, EZER — yalnızca
+ * canonical verilirse RSS bağlantısı kaybolur. Sayfalar bu yardımcıyı kullanmalı.
+ */
+export const pageAlternates = (canonical: string) => ({ canonical, types: RSS_ALTERNATE })
 
 /** Open Graph varsayılanları. Sayfa düzeyindeki `openGraph` layout'takini sığ birleştirir — yani ezer;
  *  sayfalar bunu yayarak (`...ogDefaults`) kullanmalı. */
@@ -24,7 +36,7 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
 
 /** Yayın kuruluşu — her sayfada (layout). Yer tutucu sosyal adresler sameAs'e girmez. */
 export function organizationLd() {
-  const sameAs = [...site.social.map((s) => s.href).filter((h) => h !== PLACEHOLDER_HREF), site.corporateUrl]
+  const sameAs = [...site.social.map((s) => s.href).filter((h) => h !== PLACEHOLDER_HREF)]
   return {
     '@context': 'https://schema.org',
     '@type': 'NewsMediaOrganization',

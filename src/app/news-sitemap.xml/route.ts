@@ -1,4 +1,5 @@
 import { SITE_URL } from '@/lib/seo'
+import { isoTR } from '@/lib/format'
 import { getAllSlugs } from '@/lib/wp/client'
 
 export const revalidate = 300
@@ -20,7 +21,7 @@ ${posts
     <loc>${esc(`${SITE_URL}/haber/${p.slug}`)}</loc>
     <news:news>
       <news:publication><news:name>ELIS360 NEWS</news:name><news:language>tr</news:language></news:publication>
-      <news:publication_date>${esc(p.date)}</news:publication_date>
+      <news:publication_date>${esc(isoTR(p.date))}</news:publication_date>
       <news:title>${esc(p.title)}</news:title>
     </news:news>
   </url>`,

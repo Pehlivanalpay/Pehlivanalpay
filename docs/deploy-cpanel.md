@@ -12,7 +12,7 @@ Site, cPanel'in **Setup Node.js App** (Passenger) özelliğiyle çalışır. Sun
 
 ## İlk kurulum — doğrudan www.elis360news.com
 
-Kanonik adres **https://www.elis360news.com**; `elis360news.com` otomatik olarak www'ye yönlenir (src/proxy.ts).
+Kanonik adres **https://www.elis360news.com**; http ve `elis360news.com` → `https://www.elis360news.com` yönlendirmesi (301) cPanel `.htaccess`'te yapılır; Next.js içinde host/www/https yönlendirmesi yoktur (döngü olmasın diye).
 
 Sunucu CloudLinux: paketler (`node_modules`) uygulama klasöründe tutulamaz, CloudLinux kendi
 sanal ortamına kurar. Bu yüzden zip'te `node_modules` yoktur; **Run NPM Install** onları kurar.

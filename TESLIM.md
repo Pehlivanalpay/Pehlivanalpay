@@ -11,7 +11,7 @@ tasarımı aynen korundu; içerik haber yayınına göre yeniden kuruldu.
 | **Kurumsal site** (eski sürüm, korunuyor) | `elis360medya-kurumsal` dalı | www.elis360medya.com |
 
 Eski kurumsal adresler (`/fixer-in-turkiye`, `/produksiyon`, `/marka-pr`, `/belgesel`, `/projeler`,
-`/haberler`, `/fikserlik`, `/en/…`) www.elis360medya.com'daki karşılıklarına **kalıcı (308)** yönlenir;
+`/haberler`, `/fikserlik`, `/en/…`) www.elis360medya.com'daki karşılıklarına **kalıcı (301)** yönlenir;
 arama motoru değeri yeni alan adına taşınır.
 
 ## 1. Sayfalar
@@ -95,7 +95,7 @@ Haberlerin görünmesi için `WP_URL` hem cPanel'de hem GitHub değişkenlerinde
 - `tsc`, `eslint`, üretim derlemesi: temiz.
 - Gerçekçi WordPress taklidiyle (26 yazı + sponsorlu, 6 kategori, video, sponsorlu, son dakika, sayfalama) uçtan uca test.
 - axe-core WCAG 2.2 AA + best-practice: 13 sayfa × 390 / 1440 px → ihlal yok, yatay taşma yok.
-- Yönlendirmeler: kurumsal adresler ve `/en/*` → elis360medya.com (308), `/haber` → `/`, `/haber/kategori/x` → `/x`.
+- Yönlendirmeler: kurumsal adresler ve `/en/*` → elis360medya.com (301), `/haber` → `/`, `/haber/kategori/x` → `/x`.
 - cPanel paketi CloudLinux benzeri ortamda (node_modules bağlantısı ile) çalıştırıldı: tüm sayfalar 200, görsel optimizasyonu çalışıyor.
 - WordPress bağlı değilken boş durum ekranı ve kategori sayfaları denetlendi.
 

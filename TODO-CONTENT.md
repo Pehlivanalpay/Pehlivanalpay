@@ -9,10 +9,12 @@ Durum: ☐ bekliyor · ☑ tamam
 
 | # | İçerik | Nerede | Not |
 |---|---|---|---|
-| ☐ | **Künye:** yayın sahibi, sorumlu yazı işleri müdürü, yönetim yeri, telefon | `src/content/kunye.ts` | 5187 sayılı Basın Kanunu. Boş alanlar sayfada gösterilmez ama denetim uyarır. |
+| ☐ | **Künye (5187):** imtiyaz sahibi, sorumlu yazı işleri müdürü, yönetim yeri açık adresi, telefon, KEP/UETS adresi, yer sağlayıcının unvanı ve açık adresi (temsilci varsa) | `src/content/kunye.ts` | `TODO(müşteri)` satırları. Boş (`null`) alanlar sayfada gösterilmez ama denetim uyarır. |
 | ☐ | KVKK metni hukuki kontrolü | `src/content/legal.ts` | Ticari unvan, MERSİS, adres, VERBİS durumu. |
 | ☐ | WordPress bağlantısı (`WP_URL`) ve ilk haberler | `wordpress/README.md` | Bağlanana kadar ana sayfa "yayın akışı çok yakında" gösterir. |
 | ☐ | SMTP (haber ihbarı formu) | `docs/deploy-cpanel.md` § 6 | |
+
+| ☐ | Kurumsal alan adı kesinleşmesi | `src/content/corporate.ts` | Eski ajans adresleri buraya 301. Şu an www.elis360medya.com varsayılıyor. |
 
 ## Sonra
 

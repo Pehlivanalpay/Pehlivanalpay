@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { PostsListPage } from '@/components/news/PostsListPage'
 import { categoryInfo } from '@/content/news'
-import { breadcrumbLd, JsonLd, ogDefaults } from '@/lib/seo'
+import { breadcrumbLd, JsonLd, ogDefaults, pageAlternates } from '@/lib/seo'
 import { getPostsPage } from '@/lib/wp/client'
 import { NEWS_CATEGORIES } from '@/lib/wp/types'
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title: `${c.name} haberleri`,
     description,
-    alternates: { canonical: `/${c.slug}` },
+    alternates: pageAlternates(`/${c.slug}`),
     openGraph: { ...ogDefaults, title: `${c.name} haberleri – ELIS360 NEWS`, description, url: `/${c.slug}` },
     // Eski sayfalar (sayfalama) dizine eklenmez, bağlantıları izlenir
     ...(sonra ? { robots: { index: false, follow: true } } : {}),

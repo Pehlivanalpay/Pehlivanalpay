@@ -37,8 +37,7 @@ src/components/news/        LeadStory, NewsCard, CategoryBlock, LatestList, Post
 src/content/                site.ts (menü/footer), news.ts (kategori metinleri), kunye.ts, home.ts (iletişim), legal.ts
 src/lib/wp/                 WPGraphQL istemcisi (liste, sayfalama, arama, önizleme), örnek veri, HTML temizleme
 src/lib/seo.tsx             JSON-LD (NewsMediaOrganization, NewsArticle, Breadcrumb), SITE_URL
-src/proxy.ts                elis360news.com → www (308)
-next.config.ts              kurumsal ve /en adresleri → www.elis360medya.com (308)
+next.config.ts              kurumsal ve /en adresleri → kurumsal alan adı (301, src/content/corporate.ts); http/www → .htaccess
 wordpress/                  ELIS360 Headless eklentisi (1.1.0) + kurulum kılavuzu
 TESLIM.md                   teslim belgesi — buradan başlayın
 ```

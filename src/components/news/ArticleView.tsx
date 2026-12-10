@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { LatestList } from './LatestList'
 import { ShareLinks } from './ShareLinks'
 import { CategoryTag } from '@/components/ui/CategoryTag'
-import { newsDateLong } from '@/lib/format'
+import { isoTR, newsDateLong, wasUpdated } from '@/lib/format'
 import type { NewsArticle, NewsPost } from '@/lib/wp/types'
 import { youtubeId } from '@/lib/youtube'
 
@@ -54,13 +54,40 @@ export function ArticleView({ post, latest, preview = false }: { post: NewsArtic
             <p className="mb-4 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 font-mono text-meta font-semibold uppercase">
               {post.isExclusive && <span className="bg-accent px-2.5 py-[5px] text-meta-xs text-white">Özel haber</span>}
               {post.category && <CategoryTag className="!px-2.5 !py-[5px] !text-meta-xs">{post.category.name}</CategoryTag>}
-              <time dateTime={post.date} className="tracking-[0.2em] text-ink-muted">
-                {newsDateLong(post.date)}
-              </time>
             </p>
 
             <h1 className="mb-5 font-display text-h1-news font-bold">{post.title}</h1>
-            {post.excerpt && <p className="mb-8 max-w-[720px] text-lead font-light text-[#232A33]">{post.excerpt}</p>}
+            {post.excerpt && <p className="mb-6 max-w-[720px] text-lead font-light text-[#232A33]">{post.excerpt}</p>}
+
+            {/* 5187 sayılı Kanun: ilk yayım ve son güncelleme tarihi İÇERİĞİN ÜSTÜNDE, sabit (WordPress kayıt
+                tarihleri — sayfa yenilenince değişmez; güncelleme ilk yayım tarihini ezmez). Şemadaki
+                datePublished / dateModified ile aynı değer (isoTR). */}
+            <dl className="mb-8 flex max-w-[720px] flex-wrap gap-x-6 gap-y-1.5 border-y border-ink/15 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+              {post.author && (
+                <div className="flex gap-2">
+                  <dt>Hazırlayan:</dt>
+                  <dd className="text-ink">{post.author}</dd>
+                </div>
+              )}
+              <div className="flex gap-2">
+                <dt>Yayımlanma:</dt>
+                <dd>
+                  <time dateTime={isoTR(post.date)} className="text-ink">
+                    {newsDateLong(post.date)}
+                  </time>
+                </dd>
+              </div>
+              {wasUpdated(post.date, post.modified) && (
+                <div className="flex gap-2">
+                  <dt>Güncellenme:</dt>
+                  <dd>
+                    <time dateTime={isoTR(post.modified)} className="text-ink">
+                      {newsDateLong(post.modified)}
+                    </time>
+                  </dd>
+                </div>
+              )}
+            </dl>
 
             {yt ? (
               <div className="relative mb-8 aspect-video bg-ink">
@@ -75,12 +102,16 @@ export function ArticleView({ post, latest, preview = false }: { post: NewsArtic
               </div>
             ) : post.image ? (
               <figure className="mb-8">
+                {/* LCP öğesi: tembel yükleme yok, yüksek öncelik + <head> önyüklemesi (şartname §2.3). */}
                 <Image
                   src={post.image.src}
                   alt={post.image.alt}
                   width={post.image.width}
                   height={post.image.height}
                   sizes="(min-width: 960px) 66vw, 100vw"
+                  loading="eager"
+                  fetchPriority="high"
+                  preload
                   className="h-auto w-full"
                 />
                 {post.image.alt && <figcaption className="mt-2.5 font-mono text-[11px] tracking-[0.06em] text-ink-muted">{post.image.alt}</figcaption>}
@@ -91,14 +122,6 @@ export function ArticleView({ post, latest, preview = false }: { post: NewsArtic
 
             {!preview && <ShareLinks title={post.title} path={`/haber/${post.slug}`} className="mt-10 max-w-[720px]" />}
 
-            <footer className="mt-12 max-w-[720px] border-t-2 border-ink pt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
-              {post.author && <p className="mb-1.5">Hazırlayan: <span className="text-ink">{post.author}</span></p>}
-              {post.modified !== post.date && (
-                <p>
-                  Güncellendi: <time dateTime={post.modified}>{newsDateLong(post.modified)}</time>
-                </p>
-              )}
-            </footer>
           </article>
 
           <aside aria-label="Son eklenenler" className="min-w-0 lg:col-span-4">

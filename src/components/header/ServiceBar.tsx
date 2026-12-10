@@ -1,5 +1,6 @@
+import Link from 'next/link'
 import { Clocks } from './Clocks'
-import { Conditions } from './Conditions'
+import { TodayDate } from './TodayDate'
 import { InstagramIcon, LinkedInIcon, YouTubeIcon } from '@/components/ui/icons'
 import { PLACEHOLDER_HREF, type SocialLink } from '@/content/site'
 import type { Locale } from '@/i18n/config'
@@ -13,7 +14,10 @@ type ServiceBarProps = {
   locale: Locale
 }
 
-/** Header 2. katman (42px): konum, hava, 4 saat, sosyal, e-posta. Kayar. */
+/**
+ * Header 2. katman (42px): bugünün tarihi, 4 saat, künye, sosyal, e-posta. Kayar.
+ * Künye her ekranda (mobil dahil) üstte, tek tıkla erişilir — 5187 / BEDA şartnamesi §3.
+ */
 export function ServiceBar({ clocks, social, email, locale }: ServiceBarProps) {
   // Adresi girilmemiş (#) hesaplar canlıda gösterilmez.
   const links = social.filter((s) => s.href && s.href !== PLACEHOLDER_HREF)
@@ -21,7 +25,7 @@ export function ServiceBar({ clocks, social, email, locale }: ServiceBarProps) {
     <div className="border-b border-white/10 text-onDark-glass">
       <div className="shell flex min-h-[42px] flex-wrap items-center justify-between gap-x-7 gap-y-1 font-mono text-[11px] tracking-[0.14em]">
         <div className="flex flex-wrap items-center gap-x-[22px] gap-y-1.5">
-          <Conditions locale={locale} />
+          <TodayDate />
           <span aria-hidden="true" className="hidden h-3.5 w-px bg-white/20 lg:inline-block" />
           <Clocks clocks={clocks} locale={locale} />
         </div>
@@ -46,6 +50,9 @@ export function ServiceBar({ clocks, social, email, locale }: ServiceBarProps) {
             })}
           </ul>
           )}
+          <Link href="/kunye" className="-my-px flex h-11 items-center uppercase text-white">
+            Künye
+          </Link>
           <a href={`mailto:${email}`} className="hidden text-white lg:inline">
             {email}
           </a>

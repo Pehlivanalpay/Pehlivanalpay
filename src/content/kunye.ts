@@ -8,17 +8,33 @@
  */
 export type KunyeRow = { label: string; value: string | null; href?: string }
 
+/**
+ * Sıra 5187 / 7418 sayılı düzenleme ve BEDA şartnamesi §3'teki sırayla aynıdır.
+ * `null` = müşteriden bekleniyor (TODO) → sayfada gizli, `npm run check:content` uyarır.
+ * `''`   = bilerek boş (ör. temsilci yoksa) → sayfada gizli, denetim uyarmaz.
+ */
 export const kunye: { rows: KunyeRow[] } = {
   rows: [
     { label: 'Yayın adı', value: 'ELIS360 NEWS' },
-    { label: 'Yayın türü', value: 'Yaygın, süreli internet haber sitesi' },
-    { label: 'Yayın sahibi', value: null },
+    { label: 'Yayın türü', value: 'Yaygın süreli internet haber sitesi' },
+    // TODO(müşteri): gerçek kişi ise ad soyad, tüzel kişi ise ticari unvan
+    { label: 'İmtiyaz sahibi', value: null },
+    // Varsa (tüzel kişi adına temsilci). Yoksa boş bırakın.
+    { label: 'Temsilci', value: '' },
+    // TODO(müşteri)
     { label: 'Sorumlu yazı işleri müdürü', value: null },
+    // TODO(müşteri): açık adres (mahalle, cadde/sokak, no, ilçe/il)
     { label: 'Yönetim yeri', value: null },
+    // TODO(müşteri): +90 … biçiminde; href: 'tel:+90…' ekleyin
     { label: 'Telefon', value: null },
-    { label: 'E-posta', value: 'info@elis360news.com', href: 'mailto:info@elis360news.com' },
+    { label: 'Kurumsal e-posta', value: 'info@elis360news.com', href: 'mailto:info@elis360news.com' },
+    // TODO(müşteri): …@hs01.kep.tr ya da UETS adresi
+    { label: 'Elektronik tebligat adresi (KEP / UETS)', value: null },
     { label: 'Haber ihbar hattı (WhatsApp)', value: '+90 543 228 89 21', href: 'https://wa.me/905432288921' },
+    // TODO(müşteri): ticari unvanı sözleşme / fatura üzerindeki haliyle yazın
     { label: 'Yer sağlayıcı', value: 'Güzel Hosting' },
+    // TODO(müşteri): yer sağlayıcının açık adresi
+    { label: 'Yer sağlayıcı adresi', value: null },
   ],
 }
 

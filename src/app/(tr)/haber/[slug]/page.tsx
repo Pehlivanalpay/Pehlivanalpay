@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ArticleView } from '@/components/news/ArticleView'
-import { JsonLd, ogDefaults, ORG_ID, SITE_URL } from '@/lib/seo'
+import { JsonLd, ogDefaults, ORG_ID, pageAlternates, SITE_URL } from '@/lib/seo'
+import { site } from '@/content/site'
+import { isoTR } from '@/lib/format'
 import { getArticle, getPosts } from '@/lib/wp/client'
 
 /** Yazılar ilk ziyarette üretilir ve önbelleğe alınır; WordPress yayın bildirimi anında tazeler. */
@@ -20,15 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt || undefined,
-    alternates: { canonical: url },
+    alternates: pageAlternates(url),
     openGraph: {
       ...ogDefaults,
       type: 'article',
       url,
       title: post.title,
       description: post.excerpt || undefined,
-      publishedTime: post.date,
-      modifiedTime: post.modified,
+      publishedTime: isoTR(post.date),
+      modifiedTime: isoTR(post.modified),
       section: post.category?.name,
       ...(post.image ? { images: [{ url: post.image.src, width: post.image.width, height: post.image.height, alt: post.image.alt }] } : {}),
     },
@@ -54,13 +56,14 @@ export default async function ArticlePage({ params }: Props) {
           url,
           headline: post.title.slice(0, 110),
           description: post.excerpt || undefined,
-          datePublished: post.date,
-          dateModified: post.modified,
+          datePublished: isoTR(post.date),
+          dateModified: isoTR(post.modified),
           articleSection: post.category?.name,
           inLanguage: 'tr',
           ...(post.image ? { image: [post.image.src] } : {}),
           author: post.author ? [{ '@type': 'Person', name: post.author }] : [{ '@id': ORG_ID }],
-          publisher: { '@id': ORG_ID },
+          // Yayıncı satır içinde tam nesne: Rich Results testi @id başvurusunu başka betikten çözmeyebilir.
+          publisher: { '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: site.name, logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png`, width: 512, height: 512 } },
           ...(post.isSponsored && post.sponsorName ? { sponsor: { '@type': 'Organization', name: post.sponsorName } } : {}),
         }}
       />

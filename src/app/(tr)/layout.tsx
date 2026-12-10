@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { SiteChrome } from '@/components/SiteChrome'
 import { site } from '@/content/site'
-import { ogDefaults, SITE_URL } from '@/lib/seo'
+import { ogDefaults, RSS_ALTERNATE, SITE_URL } from '@/lib/seo'
 import { fontVars } from '../fonts'
 import '../globals.css'
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   applicationName: site.name,
   openGraph: { ...ogDefaults, description },
   twitter: { card: 'summary_large_image' },
-  alternates: { types: { 'application/rss+xml': [{ url: '/rss.xml', title: 'ELIS360 NEWS' }] } },
+  alternates: { types: RSS_ALTERNATE },
 }
 
 export const viewport: Viewport = { themeColor: '#07111F' }

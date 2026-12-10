@@ -12,7 +12,7 @@ export function LeadStory({ post, variant, as: H = 'h2' }: { post: NewsPost; var
   return (
     <article>
       <Link href={`/haber/${post.slug}`} className="block">
-        <NewsThumb post={post} ratio="16/9" sizes={portal ? '(min-width: 960px) 66vw, 100vw' : '(min-width: 960px) 58vw, 100vw'} label="[Manşet görseli]" size="lg">
+        <NewsThumb post={post} ratio="16/9" sizes={portal ? '(min-width: 960px) 66vw, 100vw' : '(min-width: 960px) 58vw, 100vw'} label="[Manşet görseli]" size="lg" priority>
           {post.isExclusive && (
             <span
               className={`absolute bottom-0 left-0 inline-flex items-center gap-2.5 bg-accent font-mono text-meta font-semibold uppercase text-white ${

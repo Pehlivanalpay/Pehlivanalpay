@@ -8,7 +8,6 @@ const tr = {
   skip: 'İçeriğe geç',
   ad: { label: 'Reklam', top: 'Reklam alanı – üst', inline: 'Reklam alanı – içerik arası' },
   clockLocal: 'TSİ',
-  loadingLocation: 'Konum yükleniyor',
   masthead: {
     home: 'ana sayfa',
     searchLabel: 'Sitede ara',
@@ -70,7 +69,6 @@ const en: Dict = {
   skip: 'Skip to content',
   ad: { label: 'Advertisement', top: 'Advertisement – top', inline: 'Advertisement – in content' },
   clockLocal: 'TRT',
-  loadingLocation: 'Loading location',
   masthead: {
     home: 'home',
     searchLabel: 'Search the site',
